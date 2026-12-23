@@ -1,0 +1,11 @@
+# Godot 4
+.godot/
+*.translation
+
+# Local saves (runtime saves live under user://saves/)
+saves/*
+!saves/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

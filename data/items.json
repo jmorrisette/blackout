@@ -1,0 +1,35 @@
+{
+  "water_bottle": {
+    "id": "water_bottle",
+    "name": "Water Bottle",
+    "use": "drink",
+    "restore_thirst": 38,
+    "consume": true
+  },
+  "canned_food": {
+    "id": "canned_food",
+    "name": "Canned Food",
+    "use": "eat",
+    "restore_hunger": 34,
+    "consume": true
+  },
+  "flashlight": {
+    "id": "flashlight",
+    "name": "Flashlight",
+    "use": "toggle_light",
+    "consume": false
+  },
+  "spare_battery": {
+    "id": "spare_battery",
+    "name": "Spare Battery",
+    "use": "recharge",
+    "restore_charge": 100,
+    "consume": true
+  },
+  "warm_layer": {
+    "id": "warm_layer",
+    "name": "Warm Layer",
+    "use": "wear",
+    "consume": false
+  }
+}
