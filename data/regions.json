@@ -1,0 +1,11 @@
+{
+  "start_region": "house_street",
+  "regions": [
+    {
+      "id": "house_street",
+      "scene": "res://scenes/world/world.tscn",
+      "unlocked": true,
+      "neighbors": []
+    }
+  ]
+}
