@@ -41,6 +41,7 @@ func _run() -> void:
 	_assert(world.get_node_or_null("Street") != null, "street exists")
 	_assert(world.get_node_or_null("Street/StreetGate") != null, "closed gate exists")
 	_assert(world.get_node_or_null("House/FrontDoor") != null, "front door exists")
+	await _assert_front_door_passage(world, player)
 	_assert(world.get_node("Pickups").get_child_count() >= 5, "pickups spawned")
 	_assert(player.global_position.y > -0.5, "player did not fall through the floor")
 	_assert(world.get_node("House").get_child_count() > 10, "house graybox built")
@@ -90,6 +91,60 @@ func _run() -> void:
 			push_error("FAIL: %s" % failure)
 			print("FAIL: %s" % failure)
 		quit(1)
+
+
+func _assert_front_door_passage(world: Node, player: CharacterBody3D) -> void:
+	var door: StaticBody3D = world.get_node("House/FrontDoor")
+	_assert(door != null, "front door node")
+	if door == null:
+		return
+
+	_assert(not bool(door.get("is_open")), "front door starts closed")
+	_assert(_doorway_blocked(player), "closed front door blocks the doorway")
+
+	door.interact(player)
+	await physics_frame
+	await physics_frame
+	_assert(bool(door.get("is_open")), "front door opens")
+	_assert(not _doorway_blocked(player), "open front door clears the doorway")
+	_assert(int(door.collision_layer) == 4, "open front door stays interactable")
+
+	player.global_position = Vector3(0.0, 0.05, 3.7)
+	player.rotation.y = PI
+	for _i in 70:
+		player.velocity = Vector3(0.0, 0.0, 4.2)
+		player.move_and_slide()
+		await physics_frame
+	_assert(player.global_position.z > 5.4, "player walks out through the open front door")
+
+	for _i in 70:
+		player.velocity = Vector3(0.0, 0.0, -4.2)
+		player.move_and_slide()
+		await physics_frame
+	_assert(player.global_position.z < 4.4, "player walks back in through the open front door")
+
+	door.interact(player)
+	await physics_frame
+	await physics_frame
+	_assert(not bool(door.get("is_open")), "front door closes")
+	_assert(_doorway_blocked(player), "closed front door blocks the doorway again")
+	_assert(int(door.collision_layer) == 5, "closed front door blocks and stays interactable")
+
+	door.interact(player)
+	await physics_frame
+	_assert(bool(door.get("is_open")), "front door toggles open again")
+	door.interact(player)
+	await physics_frame
+	_assert(not bool(door.get("is_open")), "front door toggles closed again")
+
+
+func _doorway_blocked(player: CharacterBody3D) -> bool:
+	var space := player.get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.1, 3.5), Vector3(0.0, 1.1, 6.5))
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	var hit := space.intersect_ray(query)
+	return not hit.is_empty()
 
 
 func _assert(cond: bool, label: String) -> void:

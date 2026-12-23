@@ -62,8 +62,8 @@ func _build_interior() -> void:
 		{"kind": "door", "a": -4.2, "b": -3.0},
 		{"kind": "door", "a": 3.0, "b": 4.2},
 	])
-	# Living / kitchen split with a doorway.
-	_wall_along_z(0.0, 1.2, Z1, [
+	# Living / kitchen split. Stop short of the front wall so the entry stays walkable.
+	_wall_along_z(0.0, 1.2, 3.8, [
 		{"kind": "door", "a": 2.6, "b": 3.8},
 	])
 
