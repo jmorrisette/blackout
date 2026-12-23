@@ -6,7 +6,6 @@ const GRASS := Color(0.16, 0.2, 0.14)
 const ASPHALT := Color(0.14, 0.14, 0.15)
 const WALK := Color(0.32, 0.32, 0.31)
 const FENCE := Color(0.2, 0.18, 0.15)
-const HOUSE := Color(0.3, 0.28, 0.26)
 const RUBBLE := Color(0.25, 0.23, 0.2)
 
 
@@ -14,9 +13,9 @@ func _ready() -> void:
 	_ground()
 	_road()
 	_yards()
-	_neighbors()
 	_bounds()
 	_gate()
+	_edge_walls()
 
 
 func _ground() -> void:
@@ -36,14 +35,6 @@ func _yards() -> void:
 	Graybox.box(self, "YardShed", Vector3(-12.5, 1.0, 2.0), Vector3(2.4, 2.0, 2.2), Color(0.28, 0.22, 0.16))
 	Graybox.box(self, "DeadTree", Vector3(11.5, 1.6, 3.2), Vector3(0.35, 3.2, 0.35), Color(0.18, 0.14, 0.1))
 	Graybox.box(self, "BackFence", Vector3(0, 0.7, -8.2), Vector3(28, 1.4, 0.16), FENCE)
-
-
-func _neighbors() -> void:
-	# Closed neighboring houses. Search stays on the street and yards.
-	Graybox.box(self, "NeighborLeft", Vector3(-16.5, 1.6, -1.2), Vector3(6.5, 3.2, 7.0), HOUSE)
-	Graybox.box(self, "NeighborRight", Vector3(16.5, 1.6, -1.2), Vector3(6.5, 3.2, 7.0), HOUSE)
-	Graybox.box(self, "AcrossLeft", Vector3(-10.0, 1.5, 20.2), Vector3(7.0, 3.0, 6.0), HOUSE)
-	Graybox.box(self, "AcrossRight", Vector3(10.0, 1.5, 20.2), Vector3(7.0, 3.0, 6.0), HOUSE)
 
 
 func _bounds() -> void:
@@ -86,3 +77,26 @@ func _gate() -> void:
 	Graybox.box(self, "GatePostL", Vector3(21.2, 1.2, 8.3), Vector3(0.3, 2.4, 0.3), FENCE)
 	Graybox.box(self, "GatePostR", Vector3(21.2, 1.2, 14.1), Vector3(0.3, 2.4, 0.3), FENCE)
 	Graybox.box(self, "Rubble", Vector3(19.4, 0.35, 12.6), Vector3(1.4, 0.7, 1.1), RUBBLE)
+
+
+func _edge_walls() -> void:
+	# Ground spans x -28..28 and z -14..26. Invisible walls sit just inside that lip
+	# so the player cannot walk off while the street is redesigned.
+	_invisible_wall("BoundWest", Vector3(-27.4, 4.0, 6.0), Vector3(1.2, 10.0, 42.0))
+	_invisible_wall("BoundEast", Vector3(27.4, 4.0, 6.0), Vector3(1.2, 10.0, 42.0))
+	_invisible_wall("BoundSouth", Vector3(0.0, 4.0, -13.4), Vector3(56.0, 10.0, 1.2))
+	_invisible_wall("BoundNorth", Vector3(0.0, 4.0, 25.4), Vector3(56.0, 10.0, 1.2))
+
+
+func _invisible_wall(node_name: String, center: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = center
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	shape.shape = box_shape
+	body.add_child(shape)
+	add_child(body)

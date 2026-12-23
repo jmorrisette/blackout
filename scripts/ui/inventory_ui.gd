@@ -4,6 +4,7 @@ extends CanvasLayer
 @onready var detail: Label = $Root/Panel/VBox/Detail
 
 var _ids: Array[String] = []
+var _last_use_frame: int = -1
 
 
 func _ready() -> void:
@@ -65,6 +66,10 @@ func _on_selected(index: int) -> void:
 
 
 func _on_use() -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _last_use_frame:
+		return
+	_last_use_frame = frame
 	var selected := list.get_selected_items()
 	if selected.is_empty():
 		return

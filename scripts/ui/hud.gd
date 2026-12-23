@@ -1,5 +1,11 @@
 extends CanvasLayer
 
+const NEED_LOW := 20.0
+const HUNGER_COLOR := Color(0.86, 0.50, 0.18)
+const THIRST_COLOR := Color(0.22, 0.52, 0.88)
+const WARMTH_COLOR := Color(0.88, 0.32, 0.22)
+const HEALTH_COLOR := Color(0.30, 0.74, 0.40)
+
 @onready var hunger_bar: ProgressBar = $Root/Needs/Hunger/Bar
 @onready var thirst_bar: ProgressBar = $Root/Needs/Thirst/Bar
 @onready var warmth_bar: ProgressBar = $Root/Needs/Warmth/Bar
@@ -12,6 +18,8 @@ extends CanvasLayer
 
 var player: Node = null
 var _toast_left: float = 0.0
+var _flash_t: float = 0.0
+var _fills: Dictionary = {}
 
 
 func _ready() -> void:
@@ -19,6 +27,10 @@ func _ready() -> void:
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.message.connect(_on_message)
 	TimeOfDay.time_changed.connect(_on_time)
+	_style_need_bar(hunger_bar, HUNGER_COLOR)
+	_style_need_bar(thirst_bar, THIRST_COLOR)
+	_style_need_bar(warmth_bar, WARMTH_COLOR)
+	_style_need_bar(health_bar, HEALTH_COLOR)
 	_refresh_needs()
 	_refresh_inventory()
 	_on_time(TimeOfDay.hours)
@@ -40,6 +52,36 @@ func _process(delta: float) -> void:
 			toast.text = ""
 	_refresh_light()
 	_on_time(TimeOfDay.hours)
+	_flash_t += delta
+	_flash_need_bar(hunger_bar, GameState.hunger, HUNGER_COLOR)
+	_flash_need_bar(thirst_bar, GameState.thirst, THIRST_COLOR)
+	_flash_need_bar(warmth_bar, GameState.warmth, WARMTH_COLOR)
+	_flash_need_bar(health_bar, GameState.health, HEALTH_COLOR)
+
+
+func _style_need_bar(bar: ProgressBar, fill_color: Color) -> void:
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.10, 0.10, 0.11, 0.92)
+	background.set_corner_radius_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(3)
+	bar.add_theme_stylebox_override("background", background)
+	bar.add_theme_stylebox_override("fill", fill)
+	_fills[bar] = fill
+
+
+func _flash_need_bar(bar: ProgressBar, value: float, base: Color) -> void:
+	var fill: StyleBoxFlat = _fills.get(bar)
+	if fill == null:
+		return
+	if value < NEED_LOW:
+		var pulse := 0.5 + 0.5 * sin(_flash_t * TAU * 2.2)
+		fill.bg_color = base.lerp(Color(1.0, 1.0, 0.92), pulse)
+		bar.modulate = Color(1.0, 1.0, 1.0, 0.4 + 0.6 * pulse)
+	else:
+		fill.bg_color = base
+		bar.modulate = Color.WHITE
 
 
 func _refresh_needs() -> void:
