@@ -160,13 +160,13 @@ func use_item(item_id: String) -> String:
 		"eat":
 			hunger = minf(NEED_MAX, hunger + float(def.get("restore_hunger", 30)))
 			if bool(def.get("consume", true)):
-				remove_item(item_id)
+				remove_item(item_id, 1)
 			needs_changed.emit()
 			return "You eat the %s." % item_name(item_id).to_lower()
 		"drink":
 			thirst = minf(NEED_MAX, thirst + float(def.get("restore_thirst", 30)))
 			if bool(def.get("consume", true)):
-				remove_item(item_id)
+				remove_item(item_id, 1)
 			needs_changed.emit()
 			return "You drink the %s." % item_name(item_id).to_lower()
 		"toggle_light":
