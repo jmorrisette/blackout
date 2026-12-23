@@ -1,5 +1,7 @@
 extends Area3D
 
+const Graybox := preload("res://scripts/world/graybox.gd")
+
 @export var pickup_id: String = ""
 @export var item_id: String = ""
 

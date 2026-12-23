@@ -1,5 +1,7 @@
 extends Node3D
 
+const Graybox := preload("res://scripts/world/graybox.gd")
+
 const GRASS := Color(0.16, 0.2, 0.14)
 const ASPHALT := Color(0.14, 0.14, 0.15)
 const WALK := Color(0.32, 0.32, 0.31)

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Graybox := preload("res://scripts/world/graybox.gd")
+
 const WALL := Color(0.42, 0.41, 0.39)
 const FLOOR := Color(0.28, 0.22, 0.18)
 const CEILING := Color(0.33, 0.32, 0.3)
